@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ficha Oficial DONES - Master Edition V5</title>
+    <script src="https://unpkg.com/@owlbear-rodeo/sdk"></script>
+    <style>
+        :root {
+            --primary: #ED5725; --white: #FFFFFF; --black: #000000;
+            --bg: #0a0a0a; --panel: #161616; --cream: #FDF3E3;
+            --peach: #FCD9C5; --sand: #F1AC5B; --danger: #ff4444;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--cream); margin: 0; padding: 10px; overflow-x: hidden; }
+        input, select, textarea { background: #000; border: 1px solid #444; color: white; border-radius: 6px; padding: 8px; box-sizing: border-box; font-size: 14px; }
+        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+        
+        .window-frame { max-width: 1100px; margin: auto; border: 2px solid var(--primary); border-radius: 15px; background: var(--panel); overflow: hidden; box-shadow: 0 0 50px rgba(237, 87, 37, 0.3); }
+
+        /* Cabecera */
+        .top-bar { display: grid; grid-template-columns: 100px 1fr 2.5fr; background: var(--primary); padding: 20px; gap: 25px; align-items: center; border-bottom: 4px solid var(--black); }
+        .portrait { width: 90px; height: 90px; background: #000; border: 3px solid var(--white); border-radius: 12px; cursor: pointer; overflow: hidden; }
+        .portrait img { width: 100%; height: 100%; object-fit: cover; }
+        .name-section input { background: transparent; border: none; border-bottom: 3px solid var(--white); color: var(--white); font-size: 28px; font-weight: 900; width: 100%; outline: none; text-transform: uppercase; }
+
+        /* Barras de Vida */
+        .bar-group { display: grid; grid-template-columns: 130px 1fr 160px; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .bar-outer { height: 24px; background: #222; border-radius: 12px; overflow: hidden; border: 2px solid #555; position: relative; }
+        .bar-fill { height: 100%; width: 100%; transition: all 0.5s ease; }
+        .bar-text { font-weight: 900; display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: 16px; }
+        .bar-text input { width: 65px; background: #000; border: 1px solid var(--sand); color: #fff; text-align: center; border-radius: 4px; font-size: 18px; }
+
+        /* Lanzador de Combate */
+        .combat-roller { background: var(--cream); padding: 12px; display: flex; justify-content: center; gap: 15px; align-items: center; border-bottom: 3px solid var(--primary); color: var(--black); font-weight: bold; }
+        .combat-roller select { background: white; color: black; border: 2px solid var(--primary); font-weight: bold; }
+
+        /* Tabs */
+        .tabs-nav { display: flex; background: var(--black); border-top: 3px solid var(--primary); }
+        .tab-btn { flex: 1; padding: 15px; border: none; background: transparent; color: var(--sand); cursor: pointer; font-weight: 900; text-transform: uppercase; font-size: 12px; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .tab-content { display: none; padding: 25px; min-height: 400px; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s; }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 20px; }
+        .cat-box { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; border: 1px solid #333; }
+        .cat-title { color: var(--primary); font-weight: 900; border-bottom: 2px solid var(--primary); margin-bottom: 15px; text-transform: uppercase; font-size: 13px; }
+        .stat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 6px 10px; background: rgba(255,255,255,0.03); border-radius: 6px; }
+        .stat-row input { width: 65px; height: 35px; color: var(--primary); text-align: center; font-size: 22px; font-weight: bold; border: 1px solid var(--sand); }
+        .derived-val { font-size: 22px; font-weight: bold; color: var(--white); }
+
+        /* Don & Tech Cards */
+        .don-card, .tech-card { background: #1a1a1a; border: 1px solid var(--primary); border-radius: 10px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .app-card { background: #222; border-left: 4px solid var(--sand); padding: 10px; margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; border-radius: 4px; }
+        .full { grid-column: span 3; }
+        .tech-card { border-left: 5px solid var(--sand); }
+
+        /* Botones */
+        .btn-fancy { background: linear-gradient(135deg, var(--primary) 0%, #b33613 100%); color: white; border: 1px solid var(--peach); padding: 10px 20px; border-radius: 50px; font-weight: 900; text-transform: uppercase; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+        .btn-del { background: #444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-del.confirm { background: var(--danger); }
+
+        /* PANEL DE RESULTADOS */
+        .result-panel { background: radial-gradient(circle, #252525 0%, #000 100%); margin: 20px; padding: 20px; border-radius: 15px; border: 2px solid var(--primary); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; min-height: 120px; box-shadow: inset 0 0 20px rgba(237, 87, 37, 0.4); }
+        .result-title { position: absolute; top: 10px; left: 15px; font-size: 10px; color: var(--primary); font-weight: bold; letter-spacing: 2px; }
+        .result-total { font-size: 64px; font-weight: 900; color: var(--white); text-shadow: 0 0 20px var(--primary); margin: 5px 0; animation: rollPop 0.3s ease-out; }
+        .die-val { background: var(--white); color: var(--black); padding: 4px 10px; border-radius: 6px; font-weight: bold; margin: 2px; border: 2px solid var(--primary); }
+
+        /* Lanzador Personalizado */
+        .custom-roller { background: #0a0a0a; border-top: 3px solid var(--primary); padding: 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; }
+        .dice-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .d-btn { padding: 12px; background: #222; border: 1px solid #555; color: white; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .pool-display { background: #000; padding: 12px; border: 2px dashed var(--primary); border-radius: 10px; color: var(--sand); font-weight: bold; text-align: center; margin-bottom: 10px; }
+
+        @keyframes rollPop { 0% { transform: scale(0.5); opacity: 0; } 80% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="window-frame">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="portrait" onclick="changePortrait()"><img id="char-img" src="https://via.placeholder.com/100?text=FOTO"></div>
+        <div class="name-section">
+            <input type="text" id="char-name" value="NOMBRE DEL PERSONAJE" onchange="updateUI()">
+            <div style="color:white; font-size:11px; margin-top:8px; letter-spacing:2px">SISTEMA OFICIAL DONES</div>
+        </div>
+        <div class="bars-container">
+            <div class="bar-group">
+                <span>SALUD FÍSICA</span>
+                <div class="bar-outer"><div id="hp-bar" class="bar-fill"></div></div>
+                <div class="bar-text"><input type="number" id="hp-cur" value="10" oninput="updateUI()"> / <span id="hp-max">10</span></div>
+            </div>
+            <div class="bar-group">
+                <span>SALUD MENTAL</span>
+                <div class="bar-outer"><div id="sm-bar" class="bar-fill"></div></div>
+                <div class="bar-text"><input type="number" id="sm-cur" value="10" oninput="updateUI()"> / <span id="sm-max">10</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMBAT ROLLER -->
+    <div class="combat-roller">
+        TIRADA DE ACCIÓN (3d10 CENTRAL):
+        <select id="c-prim">
+            <option value="v-vig">Vigor</option><option value="v-psi">Psique</option><option value="v-don">Don</option>
+            <option value="v-fis">Física</option><option value="v-men">Mental</option><option value="v-soc">Social</option>
+        </select>
+        <span>+</span>
+        <select id="c-sec">
+            <option value="v-atl">Atletismo</option><option value="v-cac">CC</option><option value="v-ran">Rango</option>
+            <option value="v-per">Percepción</option><option value="v-cul">Cultura General</option><option value="v-ana">Análisis</option>
+            <option value="v-sub">Subterfugio</option><option value="v-car">Carisma</option><option value="v-pre">Presencia</option>
+        </select>
+        <button class="btn-fancy" onclick="rollCombat()">TIRAR</button>
+    </div>
+
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="openTab(event, 'tab-stats')">Estadísticas</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-don')">Don</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-tech')">Técnicas</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-inv')">Equipamiento</button>
+    </div>
+
+    <!-- TABS CONTENT -->
+    <div id="tab-stats" class="tab-content active">
+        <div class="stats-grid">
+            <div class="cat-box">
+                <div class="cat-title">Primarias</div>
+                <div class="stat-row"><label>Vigor</label><input type="number" id="v-vig" value="1" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Psique</label><input type="number" id="v-psi" value="1" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Don</label><input type="number" id="v-don" value="1" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Física</label><input type="number" id="v-fis" value="1" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Mental</label><input type="number" id="v-men" value="1" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Social</label><input type="number" id="v-soc" value="1" oninput="updateUI()"></div>
+                <div class="cat-title" style="margin-top:20px">Derivadas</div>
+                <div class="stat-row"><label>Iniciativa</label><div class="derived-val" id="d-ini">0</div></div>
+                <div class="stat-row"><label>Aguante</label><div class="derived-val" id="d-agu">0</div></div>
+                <div class="stat-row"><label>Temple</label><div class="derived-val" id="d-tem">0</div></div>
+            </div>
+
+            <div class="cat-box">
+                <div class="cat-title">Secundarias</div>
+                <div class="stat-row"><label>Atletismo</label><input type="number" id="v-atl" value="0" oninput="updateUI()"></div>
+                <div class="stat-row"><label>CC</label><input type="number" id="v-cac" value="0" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Rango</label><input type="number" id="v-ran" value="0" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Percepción</label><input type="number" id="v-per" value="0" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Cultura General</label><input type="number" id="v-cul" value="0" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Análisis</label><input type="number" id="v-ana" value="0" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Subterfugio</label><input type="number" id="v-sub" value="0" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Carisma</label><input type="number" id="v-car" value="0" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Presencia</label><input type="number" id="v-pre" value="0" oninput="updateUI()"></div>
+            </div>
+
+            <div class="cat-box">
+                <div class="cat-title">Defensas</div>
+                <div class="stat-row"><label>Def. C. a Cuerpo</label><div class="derived-val" id="d-dcc">0</div></div>
+                <div class="stat-row"><label>Def. Rango</label><div class="derived-val" id="d-drn">0</div></div>
+                <div class="stat-row"><label>Def. Mental</label><div class="derived-val" id="d-dme">0</div></div>
+                
+                <div class="cat-title" style="margin-top:20px">Resistencias</div>
+                <div class="stat-row" style="border:1px solid var(--primary); background:rgba(237,87,37,0.1)"><label>CATEGORÍA</label><input type="number" id="v-cat" value="1" min="1" oninput="updateUI()"></div>
+                <div class="stat-row"><label>Res. Física</label><span><input type="number" id="r-fis" value="1" oninput="updateUI()"> <b id="rf-fis" class="derived-val" style="color:var(--primary)">0</b></span></div>
+                <div class="stat-row"><label>Res. Energía</label><span><input type="number" id="r-ene" value="1" oninput="updateUI()"> <b id="rf-ene" class="derived-val" style="color:var(--primary)">0</b></span></div>
+                <div class="stat-row"><label>Res. Mental</label><span><input type="number" id="r-men" value="1" oninput="updateUI()"> <b id="rf-men" class="derived-val" style="color:var(--primary)">0</b></span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: DON -->
+    <div id="tab-don" class="tab-content">
+        <button class="btn-fancy" onclick="addDon()">⊕ AGREGAR DON</button>
+        <div id="don-list" style="margin-top:20px"></div>
+    </div>
+
+    <!-- TAB: TÉCNICAS (AHORA MANUAL) -->
+    <div id="tab-tech" class="tab-content">
+        <button class="btn-fancy" onclick="addTech()">⚡ ADQUIRIR TÉCNICA MANUAL</button>
+        <div id="tech-list" style="margin-top:20px"></div>
+    </div>
+
+    <div id="tab-inv" class="tab-content">
+        <textarea id="v-inv" style="height:350px" placeholder="Inventario..." oninput="save()"></textarea>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="result-panel">
+        <div class="result-title">ÚLTIMO RESULTADO</div>
+        <div id="res-total" class="result-total">--</div>
+        <div id="res-details" style="display:flex; flex-wrap:wrap; justify-content:center; gap:5px"></div>
+    </div>
+
+    <!-- CUSTOM ROLLER -->
+    <div class="custom-roller">
+        <div class="dice-btns">
+            <button class="d-btn" onclick="addDie(4)">d4</button><button class="d-btn" onclick="addDie(6)">d6</button>
+            <button class="d-btn" onclick="addDie(10)">d10</button><button class="d-btn" onclick="addDie(20)">d20</button>
+            <button class="btn-del" style="background:#811" onclick="clearPool()">CLEAR</button>
+        </div>
+        <div class="custom-configs">
+            <div id="pool-txt" class="pool-display">Selecciona dados...</div>
+            <div style="display:flex; gap:10px">
+                <select id="q-pick" style="flex:1"><option value="sum">Suma</option><option value="mid">Central</option><option value="max">Mayor</option></select>
+                <select id="q-mod" style="flex:1.5"><option value="0">+ Bono</option><optgroup label="Primarias"><option value="v-vig">Vigor</option><option value="v-psi">Psique</option></optgroup></select>
+            </div>
+        </div>
+        <button class="btn-fancy" style="height:100%" onclick="rollCustom()">¡ROLL!</button>
+    </div>
+</div>
+
+<script>
+    let dons = []; let myTechs = []; let dicePool = []; let isOBR = false;
+    OBR.onReady(() => isOBR = true);
+
+    function openTab(e, id) {
+        document.querySelectorAll('.tab-content, .tab-btn').forEach(x => x.classList.remove('active'));
+        document.getElementById(id).classList.add('active'); e.currentTarget.classList.add('active');
+    }
+
+    function updateUI() {
+        const g = (id) => Math.max(0, parseInt(document.getElementById(id).value) || 0);
+        const v = { 
+            vig: g('v-vig'), psi: g('v-psi'), don: g('v-don'), fis: g('v-fis'), men: g('v-men'), soc: g('v-soc'), 
+            atl: g('v-atl'), cac: g('v-cac'), ran: g('v-ran'), per: g('v-per'), cul: g('v-cul'), ana: g('v-ana'), 
+            sub: g('v-sub'), car: g('v-car'), pre: g('v-pre'), cat: Math.max(1, g('v-cat')) 
+        };
+
+        const agu = Math.floor(v.vig + (v.psi / 2)) * 2;
+        const tem = Math.floor(v.psi + (v.vig / 2)) * 2;
+        const hpM = agu * 3; const smM = tem * 3;
+
+        let hpCur = g('hp-cur'); if(hpCur > hpM) { hpCur = hpM; document.getElementById('hp-cur').value = hpM; }
+        let smCur = g('sm-cur'); if(smCur > smM) { smCur = smM; document.getElementById('sm-cur').value = smM; }
+
+        document.getElementById('hp-max').innerText = hpM;
+        document.getElementById('sm-max').innerText = smM;
+        document.getElementById('d-ini').innerText = v.fis + v.men;
+        document.getElementById('d-agu').innerText = agu;
+        document.getElementById('d-tem').innerText = tem;
+
+        document.getElementById('d-dcc').innerText = v.fis + v.cac + v.ana + Math.floor(v.per/2);
+        document.getElementById('d-drn').innerText = v.fis + v.ran + v.ana + Math.floor(v.per/2);
+        document.getElementById('d-dme').innerText = v.psi + v.men + v.per + Math.floor(v.pre/2);
+
+        document.getElementById('rf-fis').innerText = g('r-fis') * v.cat;
+        document.getElementById('rf-ene').innerText = g('r-ene') * v.cat;
+        document.getElementById('rf-men').innerText = g('r-men') * v.cat;
+
+        const hpPct = (hpCur/hpM*100);
+        const hpBar = document.getElementById('hp-bar');
+        hpBar.style.width = hpPct + "%";
+        if (hpPct > 50) hpBar.style.backgroundColor = "#2ecc71";
+        else if (hpPct > 25) hpBar.style.backgroundColor = "#f1c40f";
+        else hpBar.style.backgroundColor = "#e74c3c";
+
+        const smPct = (smCur/smM*100);
+        const smBar = document.getElementById('sm-bar');
+        smBar.style.width = smPct + "%";
+        if (smPct > 50) smBar.style.backgroundColor = "#3498db";
+        else if (smPct > 25) smBar.style.backgroundColor = "#9b59b6";
+        else smBar.style.backgroundColor = "#6c3483";
+        
+        save();
+    }
+
+    function safeDel(i, ai, type, btn) {
+        if (btn.innerText !== "¿OK?") { btn.innerText = "¿OK?"; btn.classList.add("confirm"); }
+        else {
+            if(type === 'don') dons.splice(i, 1);
+            else if(type === 'app') dons[i].apps.splice(ai, 1);
+            else if(type === 'tech') myTechs.splice(i, 1);
+            renderDons(); renderTechs(); save();
+        }
+    }
+
+    // --- DONES ---
+    function addDon() { dons.push({ n:'Nuevo Don', t:4, d:'', apps:[] }); renderDons(); }
+    function addApp(i) { dons[i].apps.push({ n:'', r:'', d:'', u:'', na:'' }); renderDons(); }
+    function renderDons() {
+        document.getElementById('don-list').innerHTML = dons.map((d, i) => `
+            <div class="don-card">
+                <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:10px; margin-bottom:10px">
+                    <input type="text" value="${d.n}" onchange="dons[${i}].n=this.value;save()" placeholder="Nombre del Don">
+                    <select onchange="dons[${i}].t=this.value;save()">${[4,3,2,1].map(t=>`<option value="${t}" ${d.t==t?'selected':''}>Tier ${t}</option>`).join('')}</select>
+                    <button class="btn-del" onclick="safeDel(${i},0,'don',this)">✖</button>
+                </div>
+                <textarea onchange="dons[${i}].d=this.value;save()" placeholder="Descripción general del Don...">${d.d}</textarea>
+                ${d.apps.map((a, ai) => `
+                    <div class="app-card">
+                        <div class="full" style="display:flex; gap:10px"><input type="text" value="${a.n}" onchange="dons[${i}].apps[${ai}].n=this.value;save()" style="flex:1" placeholder="Nombre Aplicación"><button class="btn-del" onclick="safeDel(${i},${ai},'app',this)">!</button></div>
+                        <div><label>Rango</label><input type="text" value="${a.r}" onchange="dons[${i}].apps[${ai}].r=this.value;save()"></div>
+                        <div><label>Daño</label><input type="text" value="${a.d}" onchange="dons[${i}].apps[${ai}].d=this.value;save()"></div>
+                        <div><label>Uso</label><input type="text" value="${a.u}" onchange="dons[${i}].apps[${ai}].u=this.value;save()"></div>
+                        <textarea class="full" onchange="dons[${i}].apps[${ai}].na=this.value;save()" placeholder="Efecto de la aplicación...">${a.na}</textarea>
+                    </div>`).join('')}
+                <button class="btn-fancy" style="width:100%; margin-top:10px; font-size:10px" onclick="addApp(${i})">+ APLICACIÓN</button>
+            </div>`).join('');
+    }
+
+    // --- TÉCNICAS (REDISEÑADAS A MANUAL) ---
+    function addTech() { myTechs.push({ n:'', d:'' }); renderTechs(); }
+    function renderTechs() {
+        document.getElementById('tech-list').innerHTML = myTechs.map((t, i) => `
+            <div class="tech-card">
+                <div style="display:flex; gap:10px; margin-bottom:10px">
+                    <input type="text" value="${t.n}" placeholder="Nombre de la Técnica..." onchange="myTechs[${i}].n=this.value;save()" style="flex:1; font-weight:bold; color:var(--primary)">
+                    <button class="btn-del" onclick="safeDel(${i},0,'tech',this)">✖</button>
+                </div>
+                <textarea placeholder="Descripción manual de la técnica..." onchange="myTechs[${i}].d=this.value;save()" style="height:60px; font-size:12px">${t.d}</textarea>
+            </div>`).join('');
+    }
+
+    // --- TIRADAS ---
+    function addDie(s) { dicePool.push(s); updatePoolTxt(); }
+    function clearPool() { dicePool = []; updatePoolTxt(); }
+    function updatePoolTxt() { document.getElementById('pool-txt').innerText = dicePool.length ? dicePool.map(d=>'d'+d).join(' + ') : "Selecciona dados..."; }
+
+    function displayRes(total, dice, mod, type) {
+        const el = document.getElementById('res-total'); el.innerText = total;
+        el.style.animation = 'none'; setTimeout(() => el.style.animation = '', 10);
+        document.getElementById('res-details').innerHTML = dice.map(d => `<span class="die-val">${d}</span>`).join('') + ` <b style="color:var(--sand)">+ ${mod}</b>`;
+        if(isOBR) {
+            const name = document.getElementById('char-name').value;
+            OBR.chat.sendMessage(`**${name}** ${type}: **${total}** (Dados: [${dice.join(', ')}] + ${mod})`);
+        }
+    }
+
+    function rollCombat() {
+        const p = parseInt(document.getElementById(document.getElementById('c-prim').value).value) || 0;
+        const s = parseInt(document.getElementById(document.getElementById('c-sec').value).value) || 0;
+        const d = [r(10), r(10), r(10)].sort((a,b)=>a-b);
+        displayRes(d[1]+p+s, d, p+s, "Acción (3d10)");
+    }
+
+    function rollCustom() {
+        if(!dicePool.length) return;
+        const rolls = dicePool.map(s => r(s)).sort((a,b)=>a-b);
+        const mod = parseInt(document.getElementById(document.getElementById('q-mod').value)?.value || 0);
+        const pick = document.getElementById('q-pick').value;
+        let taken = pick==='sum' ? rolls.reduce((a,b)=>a+b,0) : (pick==='max' ? rolls[rolls.length-1] : rolls[Math.floor(rolls.length/2)]);
+        displayRes(taken+mod, rolls, mod, "Custom"); clearPool();
+    }
+
+    function r(n) { return Math.floor(Math.random()*n)+1; }
+    function changePortrait() { const u = prompt("URL:"); if(u){document.getElementById('char-img').src=u; save();} }
+    function save() {
+        const data = { p: document.getElementById('char-img').src, dons: dons, techs: myTechs, inv: document.getElementById('v-inv').value, stats: {} };
+        document.querySelectorAll('input').forEach(i => { if(i.id) data.stats[i.id] = i.value; });
+        localStorage.setItem('dones_master_final_v5', JSON.stringify(data));
+    }
+
+    window.onload = () => {
+        const s = JSON.parse(localStorage.getItem('dones_master_final_v5'));
+        if(s) {
+            document.getElementById('char-img').src = s.p || "";
+            document.getElementById('v-inv').value = s.inv || "";
+            dons = s.dons || []; myTechs = s.techs || [];
+            if(s.stats) Object.keys(s.stats).forEach(k => { if(document.getElementById(k)) document.getElementById(k).value = s.stats[k]; });
+            renderDons(); renderTechs();
+        }
+        updateUI();
+    };
+</script>
+</body>
+</html>
